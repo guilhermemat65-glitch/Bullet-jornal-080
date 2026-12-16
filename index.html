@@ -90,6 +90,15 @@ textarea{width:100%;min-height:200px;padding:12px;border:1px solid var(--line);b
 .dia.hj{border-color:var(--accent);color:var(--accent);font-weight:700}
 .dia em{font-style:normal;font-size:11px;color:#000;background:var(--accent);border-radius:99px;padding:0 6px;margin-top:2px;font-weight:700}
 .dia.sel{background:var(--card2)}
+.hcal .dia{font-size:15px}
+.hcal .dia.ok{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700}
+.hcal.peq h3{margin:0 0 8px;font-size:15px;text-transform:capitalize;display:flex;justify-content:space-between}
+.hcal.peq h3 span{color:var(--accent)}
+.hcal.peq .dia{font-size:11px;border-radius:8px}
+.hcal.peq .cal{gap:2px}
+.hcal.peq .cal small{font-size:10px}
+.anogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.anogrid .card{margin:0;padding:12px}
 .detalhe{position:sticky;bottom:78px;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-top:10px}
 </style>
 </head>
@@ -242,7 +251,33 @@ function telaTarefas(){
   app.innerHTML=`<h2>Tarefas</h2><div class="nav"><button onclick="ref.setDate(ref.getDate()-7);desenhar()">‹</button><span class="meio">Semana de ${ds[0].toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}</span><button onclick="ref.setDate(ref.getDate()+7);desenhar()">›</button></div><button class="atual" onclick="ref=new Date();desenhar()">Esta semana</button>`+ds.map(d=>`<div class="card"><b>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric'})}</b>${listaTarefas(iso(d))}<div class="add" style="margin:8px 0 0"><input type="text" placeholder="Adicionar" onkeydown="if(event.key==='Enter'&&this.value.trim()){db.tarefas.push({id:Date.now(),texto:this.value.trim(),data:'${iso(d)}',hora:'',feita:false});salvar();desenhar()}"></div></div>`).join('');
 }
 
+let habitoSel=null;
+function calendarioHabito(h,ano,mes,pequeno){
+  const dm=diasDoMes(ano,mes), vz=dm[0].getDay(), hj=hoje();
+  const nome=new Date(ano,mes,1).toLocaleDateString('pt-BR',{month:'long'});
+  return `<div class="hcal ${pequeno?'peq':''}">${pequeno?`<h3 onclick="irMes(${mes})">${nome} <span>${contaMes(h.id,ano,mes)}</span></h3>`:''}<div class="cal">${DIAS.map(l=>`<small>${l}</small>`).join('')}${[...Array(vz)].map(()=>'<div class="dia vz"></div>').join('')}${dm.map(d=>{const i=iso(d),on=db.marcas[h.id+'|'+i];return `<button class="dia ${i===hj?'hj':''} ${on?'ok':''}" onclick="${pequeno?`irMes(${mes})`:`marcar(${h.id},'${i}')`}">${d.getDate()}</button>`}).join('')}</div></div>`;
+}
 function telaHabitos(){
+  const app=document.getElementById('app');
+  const ano=ref.getFullYear(), mes=ref.getMonth();
+  const nomeMes=new Date(ano,mes,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const formNovo=`<div class="add" style="margin-top:12px"><input type="text" id="nh" placeholder="Novo hábito"><button onclick="novoHabito()">+</button></div>`;
+  if(!db.habitos.length){app.innerHTML=`<h2>Hábitos</h2><p class="total">Crie seu primeiro hábito abaixo.</p>`+formNovo;return}
+  if(!habitoSel||!db.habitos.find(x=>x.id===habitoSel))habitoSel=db.habitos[0].id;
+  const h=db.habitos.find(x=>x.id===habitoSel);
+  const seletor=`<div class="sub" style="flex-wrap:wrap">${db.habitos.map(x=>`<button class="${x.id===habitoSel?'on':''}" onclick="habitoSel=${x.id};desenhar()">${esc(x.nome)}</button>`).join('')}</div>`;
+  const dm=diasDoMes(ano,mes);
+  const pctMes=Math.round(contaMes(h.id,ano,mes)/dm.length*100);
+  const apg=`<p class="total"><button class="x" onclick="apagarHabito(${h.id})">✕ Apagar ${esc(h.nome)}</button></p>`;
+  if(vista==='mes'){
+    const nav=`<div class="nav"><button onclick="moverHabitos(-1)">‹</button><span class="meio">${nomeMes}</span><button onclick="moverHabitos(1)">›</button></div><button class="atual" onclick="ref=new Date();desenhar()">Este mês</button>`;
+    app.innerHTML=`<h2>Hábitos</h2>`+subAbas()+seletor+nav+`<div class="card"><div class="linha" style="border:0;margin:0;padding:0"><span>${contaMes(h.id,ano,mes)} de ${dm.length} dias</span><b>${pctMes}%</b></div><div class="barra"><i style="width:${pctMes}%"></i></div></div><div class="card">${calendarioHabito(h,ano,mes,false)}</div>`+formNovo+apg;
+  }else{
+    const nav=`<div class="nav"><button onclick="moverHabitos(-1)">‹</button><span class="meio">${ano}</span><button onclick="moverHabitos(1)">›</button></div><button class="atual" onclick="ref=new Date();desenhar()">Este ano</button>`;
+    app.innerHTML=`<h2>Hábitos</h2>`+subAbas()+seletor+nav+`<div class="card"><div class="linha" style="border:0;margin:0;padding:0"><span>${contaAno(h.id,ano)} vezes em ${ano}</span></div></div><div class="anogrid">${[...Array(12)].map((_,m)=>`<div class="card">${calendarioHabito(h,ano,m,true)}</div>`).join('')}</div>`+formNovo+apg;
+  }
+}
+function telaHabitosAntiga(){
   const app=document.getElementById('app');
   const ano=ref.getFullYear(), mes=ref.getMonth();
   const nomeMes=new Date(ano,mes,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
@@ -265,6 +300,39 @@ function telaHabitos(){
 }
 
 function novaMeta(){
+  const n=document.getElementById('nm'),i=document.getElementById('mi'),a=document.getElementById('ma'),u=document.getElementById('mu');
+  const ini=parseFloat(String(i.value).replace(',','.')), alvo=parseFloat(String(a.value).replace(',','.'));
+  if(!n.value.trim()||isNaN(ini)||isNaN(alvo)||ini===alvo){alert('Preencha o nome, o valor de hoje e o valor que você quer alcançar (diferentes um do outro).');return}
+  db.metas.push({id:Date.now(),texto:n.value.trim(),ini,alvo,unid:u.value.trim(),regs:[{id:Date.now()+1,data:hoje(),valor:ini}]});
+  salvar();desenhar();
+}
+function registrarMeta(mid){
+  const v=document.getElementById('v'+mid),d=document.getElementById('d'+mid);
+  const valor=parseFloat(String(v.value).replace(',','.'));
+  if(isNaN(valor)||!d.value)return;
+  const m=db.metas.find(x=>x.id===mid);
+  m.regs.push({id:Date.now(),data:d.value,valor});
+  m.regs.sort((a,b)=>a.data.localeCompare(b.data)||a.id-b.id);
+  salvar();desenhar();
+}
+function apagarReg(mid,rid){
+  const m=db.metas.find(x=>x.id===mid);
+  if(m.regs.length<=1)return;
+  m.regs=m.regs.filter(r=>r.id!==rid);salvar();desenhar();
+}
+function fmt(n){return String(Math.round(n*100)/100).replace('.',',')}
+function telaMetas(){
+  const app=document.getElementById('app');
+  const cartoes=db.metas.map(m=>{
+    const atual=m.regs[m.regs.length-1].valor;
+    let pct=(atual-m.ini)/(m.alvo-m.ini)*100;pct=Math.max(0,Math.min(100,Math.round(pct)));
+    const bateu=pct>=100;
+    const u=m.unid?' '+esc(m.unid):'';
+    return `<div class="card"><div class="row" style="border:0;padding-top:0"><b style="flex:1">${esc(m.texto)}${bateu?' 🎉':''}</b><button class="x" onclick="apagarMeta(${m.id})">✕</button></div><div class="linha" style="border:0;margin:0;padding:0"><span>Começou em ${fmt(m.ini)}${u} · alvo ${fmt(m.alvo)}${u}</span><b>${pct}%</b></div><div class="barra"><i style="width:${pct}%"></i></div><p class="total">Agora: <b style="color:var(--ink)">${fmt(atual)}${u}</b></p><div class="add" style="margin:10px 0 0"><input type="text" inputmode="decimal" id="v${m.id}" placeholder="Valor de hoje"><input type="date" id="d${m.id}" value="${hoje()}" style="width:150px"><button onclick="registrarMeta(${m.id})">+</button></div>${m.regs.slice().reverse().map(r=>`<div class="row"><span>${new Date(r.data+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'})}</span><b>${fmt(r.valor)}${u}</b><button class="x" onclick="apagarReg(${m.id},${r.id})">✕</button></div>`).join('')}</div>`;
+  }).join('')||'<p class="total">Crie sua primeira meta abaixo, por exemplo: Chegar a 80 kg.</p>';
+  app.innerHTML=`<h2>Metas</h2>${cartoes}<div class="card"><div class="sec">Nova meta</div><input type="text" id="nm" placeholder="Ex.: Chegar a 80 kg até o fim de 2027" style="margin-bottom:8px"><div class="add" style="margin:0 0 8px"><input type="text" inputmode="decimal" id="mi" placeholder="Valor de hoje"><input type="text" inputmode="decimal" id="ma" placeholder="Valor alvo"></div><div class="add" style="margin:0"><input type="text" id="mu" placeholder="Unidade (kg, livros, R$...)"><button onclick="novaMeta()">+</button></div></div>`;
+}
+function novaMetaAntiga(){
   const el=document.getElementById('nm');if(!el.value.trim())return;
   db.metas.push({id:Date.now(),texto:el.value.trim(),passos:[],feita:false});salvar();desenhar();
 }
@@ -279,10 +347,10 @@ function apagarMeta(id){
   if(!confirm('Apagar esta meta?'))return;
   db.metas=db.metas.filter(m=>m.id!==id);salvar();desenhar();
 }
-function telaMetas(){
+function telaMetasAntiga(){
   const app=document.getElementById('app');
   const cartoes=db.metas.map(m=>{
-    const tot=m.passos.length, ok=m.passos.filter(p=>p.feito).length;
+    const tot=(m.passos||[]).length, ok=m.passos.filter(p=>p.feito).length;
     const pct=tot?Math.round(ok/tot*100):(m.feita?100:0);
     return `<div class="card"><div class="row" style="border:0;padding-top:0"><b style="flex:1">${esc(m.texto)}</b><button class="x" onclick="apagarMeta(${m.id})">✕</button></div><div class="linha" style="border:0;margin:0;padding:0"><span>${tot?ok+' de '+tot+' passos':'Sem passos ainda'}</span><b>${pct}%</b></div><div class="barra"><i style="width:${pct}%"></i></div>${m.passos.map(p=>`<div class="row ${p.feito?'done':''}"><input type="checkbox" ${p.feito?'checked':''} onchange="alternarPasso(${m.id},${p.id})"><span>${esc(p.texto)}</span></div>`).join('')}<div class="add" style="margin:10px 0 0"><input type="text" id="p${m.id}" placeholder="Novo passo"><button onclick="novoPasso(${m.id})">+</button></div></div>`;
   }).join('')||'<p class="total">Escreva abaixo o que você quer construir até o fim do ano que vem.</p>';
