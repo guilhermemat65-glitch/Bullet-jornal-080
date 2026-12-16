@@ -4,61 +4,148 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Diário">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Minha Rotina">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
-<title>Diário</title>
+<title>Minha Rotina</title>
 <style>
-:root{--bg:#faf7f2;--card:#fff;--ink:#2b2b2b;--soft:#8a8478;--accent:#d9774a;--line:#ece6db}
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:80px}
-header{padding:20px 16px 8px}
-h1{margin:0;font-size:22px}
-.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{flex:1;padding:14px 0;border:0;background:none;font-size:14px;color:var(--soft)}
-.tabs button.on{color:var(--accent);font-weight:600}
-main{padding:8px 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
-.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+:root{--bg:#000;--card:#1c1c1e;--card2:#262628;--ink:#f2f2f2;--soft:#8e8e93;--accent:#22c55e;--line:#2c2c2e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
+main{padding:calc(env(safe-area-inset-top) + 16px) 16px 16px;max-width:720px;margin:0 auto}
+h2{margin:0 0 12px;font-size:26px}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0d0d0e;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);overflow-x:auto}
+.tabs button{flex:1;min-width:64px;padding:10px 4px;border:0;background:none;font-size:11px;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button i{font-style:normal;font-size:20px}
+.tabs button.on{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+.topo{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--card2);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--soft);flex:none;overflow:hidden;border:2px solid var(--line)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.data{font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:var(--soft)}
+.ola{font-size:30px;font-weight:700;margin:2px 0}
+.frase{color:var(--soft);font-size:15px;line-height:1.4;margin:10px 0 14px}
+.frase b{display:block;color:var(--ink);margin-top:4px;font-size:13px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card2);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:24px}
+.stat b.v{color:var(--accent)}
+.stat span{font-size:13px;color:var(--soft)}
+.sec{font-weight:600;margin:6px 0 8px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0}
+.hora{background:var(--card2);border-radius:10px;padding:4px 10px;font-size:13px;color:var(--ink);flex:none}
+.item span.t{flex:1}
+.bola{width:26px;height:26px;border-radius:50%;border:2px solid var(--soft);background:none;padding:0;flex:none}
+.bola.on{background:var(--accent);border-color:var(--accent)}
+.barra{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:8px}
+.barra i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.linha{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;padding-top:12px;border-top:1px solid var(--line);margin-top:8px}
+.linha b{color:var(--ink)}
+.vazio{color:var(--soft);font-size:14px;padding:8px 0}
+input[type=text],input[type=time]{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:var(--card2);color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+textarea{width:100%;min-height:200px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit;background:var(--card2);color:var(--ink);resize:vertical}
+.add{display:flex;gap:8px;margin-bottom:12px}
+.add button,.btn{background:var(--accent);color:#000;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:600}
+.btn.claro{background:var(--card2);color:var(--ink)}
+.x{background:none;color:var(--soft);border:0;font-size:16px;padding:0 6px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}
 .row span{flex:1}
 .done span{text-decoration:line-through;color:var(--soft)}
-input[type=text],input[type=date],input[type=time]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
-.add{display:flex;gap:8px;margin-bottom:12px}
-.add button,.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:0 16px;font-size:16px}
-.x{background:none!important;color:var(--soft)!important;padding:0 6px!important}
-.week{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.week button{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:16px}
-.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:none}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.nav button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:16px;color:var(--ink)}
+.nav .meio{flex:1;text-align:center;font-weight:600;text-transform:capitalize}
+.atual{display:block;margin:0 auto 12px;background:none;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;color:var(--soft)}
+.rolagem{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.grade{border-collapse:separate;border-spacing:0;min-width:100%}
+.grade th,.grade td{padding:3px;text-align:center;font-weight:normal}
+.grade th small{display:block;color:var(--soft);font-size:11px}
+.grade th span{font-size:12px}
+.grade .nome{position:sticky;left:0;background:var(--card);text-align:left;font-weight:600;font-size:14px;padding:6px 10px 6px 0;min-width:110px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}
+.grade .tot{position:sticky;right:0;background:var(--card);font-weight:600;color:var(--accent);padding-left:10px;min-width:44px}
+.grade th.hoje span{color:var(--accent);font-weight:700}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:none;padding:0;display:block;margin:0 auto}
 .dot.on{background:var(--accent);border-color:var(--accent)}
-.habit{display:flex;align-items:center;gap:6px;padding:8px 0}
-.habit b{flex:1;font-size:15px}
-.dias{display:flex;gap:4px}
-.dias small{width:30px;text-align:center;color:var(--soft)}
+.total{color:var(--soft);font-size:14px;margin:8px 0 0}
+.ano{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ano .m{border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;background:var(--card2)}
+.ano .m b{display:block;font-size:20px;color:var(--accent)}
+.ano .m span{font-size:12px;color:var(--soft);text-transform:capitalize}
+.sub{display:flex;gap:8px;margin-bottom:12px}
+.sub button{flex:1;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;color:var(--ink)}
+.sub button.on{background:var(--accent);color:#000;border-color:var(--accent)}
+.botoes{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.nota{border-top:1px solid var(--line);padding:10px 0;white-space:pre-wrap}
+.nota:first-child{border:0}
+.nota small{display:block;color:var(--soft);margin-bottom:4px}
+.status{color:var(--soft);font-size:14px;margin:8px 0}
+.mes{margin-bottom:22px}
+.mes h3{margin:0 0 8px;font-size:18px;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal small{text-align:center;color:var(--soft);font-size:12px}
+.dia{aspect-ratio:1;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;color:var(--ink);padding:0}
+.dia.vz{visibility:hidden}
+.dia.hj{border-color:var(--accent);color:var(--accent);font-weight:700}
+.dia em{font-style:normal;font-size:11px;color:#000;background:var(--accent);border-radius:99px;padding:0 6px;margin-top:2px;font-weight:700}
+.dia.sel{background:var(--card2)}
+.detalhe{position:sticky;bottom:78px;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-top:10px}
 </style>
 </head>
 <body>
-<header><h1 id="titulo">Hoje</h1></header>
 <main id="app"></main>
 <nav class="tabs">
-<button data-t="hoje" class="on">Hoje</button>
-<button data-t="semana">Semana</button>
-<button data-t="habitos">Hábitos</button>
+<button data-t="inicio" class="on"><i>⌂</i>Início</button>
+<button data-t="agenda"><i>▦</i>Agenda</button>
+<button data-t="tarefas"><i>☑</i>Tarefas</button>
+<button data-t="habitos"><i>↻</i>Hábitos</button>
+<button data-t="metas"><i>◎</i>Metas</button>
+<button data-t="diario"><i>✎</i>Diário</button>
 </nav>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 const K='diario-v1';
-let db=JSON.parse(localStorage.getItem(K)||'{"tarefas":[],"habitos":[],"marcas":{}}');
-const salvar=()=>localStorage.setItem(K,JSON.stringify(db));
+let db=JSON.parse(localStorage.getItem(K)||'{}');
+db.tarefas=db.tarefas||[];db.habitos=db.habitos||[];db.marcas=db.marcas||{};db.manifestos=db.manifestos||[];db.foto=db.foto||'';db.metas=db.metas||[];
+const NOME='Guilherme';
+const salvar=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert('Sem espaço para salvar. Tente uma foto menor.')}};
 const iso=d=>d.toLocaleDateString('sv-SE');
 const hoje=()=>iso(new Date());
-let aba='hoje', ref=new Date();
+let aba='inicio', ref=new Date(), vista='mes', rascunho='', statusOcr='', anoAgenda=new Date().getFullYear(), diaSel=null;
 const DIAS=['D','S','T','Q','Q','S','S'];
+const FRASES=[
+['O Senhor é o meu pastor; nada me faltará.','Salmos 23:1'],
+['Tudo posso naquele que me fortalece.','Filipenses 4:13'],
+['Entrega o teu caminho ao Senhor; confia nele, e ele tudo fará.','Salmos 37:5'],
+['Esforça-te, e tem bom ânimo; não temas, nem te espantes.','Josué 1:9'],
+['Os planos do diligente tendem só para a abundância.','Provérbios 21:5'],
+['Confia no Senhor de todo o teu coração e não te estribes no teu próprio entendimento.','Provérbios 3:5'],
+['Tudo tem o seu tempo determinado, e há tempo para todo propósito debaixo do céu.','Eclesiastes 3:1'],
+['Tudo quanto fizerdes, fazei-o de todo o coração, como ao Senhor.','Colossenses 3:23'],
+['Não nos cansemos de fazer o bem, pois a seu tempo ceifaremos, se não desfalecermos.','Gálatas 6:9'],
+['Lança o teu cuidado sobre o Senhor, e ele te sustentará.','Salmos 55:22']
+];
 
 function inicioSemana(d){const x=new Date(d);x.setDate(x.getDate()-x.getDay());x.setHours(0,0,0,0);return x}
 function diasSemana(d){const s=inicioSemana(d);return [...Array(7)].map((_,i)=>{const x=new Date(s);x.setDate(s.getDate()+i);return x})}
+function diasDoMes(ano,mes){const n=new Date(ano,mes+1,0).getDate();return [...Array(n)].map((_,i)=>new Date(ano,mes,i+1))}
+function contaMes(hid,ano,mes){return diasDoMes(ano,mes).filter(d=>db.marcas[hid+'|'+iso(d)]).length}
+function contaAno(hid,ano){return [...Array(12)].reduce((s,_,m)=>s+contaMes(hid,ano,m),0)}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function feitasNoDia(data){return db.tarefas.filter(t=>t.data===data&&t.feita).length}
+function saudacao(){const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
+function fraseDoDia(){const d=new Date();const n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return FRASES[n%FRASES.length]}
+function sequencia(){
+  let n=0;const d=new Date();
+  if(!feitasNoDia(iso(d)))d.setDate(d.getDate()-1);
+  while(feitasNoDia(iso(d))>0){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
 
 function listaTarefas(data){
-  const ts=db.tarefas.filter(t=>t.data===data);
-  return ts.map(t=>`<div class="row ${t.feita?'done':''}"><input type="checkbox" ${t.feita?'checked':''} onchange="alternar(${t.id})"><span>${t.hora?t.hora+' · ':''}${t.texto}</span><button class="x" onclick="apagar(${t.id})">✕</button></div>`).join('')||'<div class="row"><span style="color:var(--soft)">Nada por aqui</span></div>';
+  const ts=db.tarefas.filter(t=>t.data===data).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
+  return ts.map(t=>`<div class="row ${t.feita?'done':''}"><input type="checkbox" ${t.feita?'checked':''} onchange="alternar(${t.id})"><span>${t.hora?t.hora+' · ':''}${esc(t.texto)}</span><button class="x" onclick="apagar(${t.id})">✕</button></div>`).join('')||'<div class="vazio">Nada por aqui</div>';
 }
 function alternar(id){const t=db.tarefas.find(t=>t.id===id);t.feita=!t.feita;salvar();desenhar()}
 function apagar(id){db.tarefas=db.tarefas.filter(t=>t.id!==id);salvar();desenhar()}
@@ -73,29 +160,173 @@ function novoHabito(){
   db.habitos.push({id:Date.now(),nome:el.value.trim()});salvar();desenhar();
 }
 function marcar(hid,data){
-  const k=hid+'|'+data;db.marcas[k]=!db.marcas[k];salvar();desenhar();
+  const k=hid+'|'+data;db.marcas[k]=!db.marcas[k];
+  const rol=document.querySelector('.rolagem');const pos=rol?rol.scrollLeft:0;
+  salvar();desenhar();
+  const nv=document.querySelector('.rolagem');if(nv)nv.scrollLeft=pos;
 }
-function apagarHabito(id){db.habitos=db.habitos.filter(h=>h.id!==id);salvar();desenhar()}
-function mover(n){ref.setDate(ref.getDate()+n*7);desenhar()}
+function apagarHabito(id){
+  if(!confirm('Apagar este hábito e todo o histórico dele?'))return;
+  db.habitos=db.habitos.filter(h=>h.id!==id);salvar();desenhar();
+}
+function moverHabitos(n){
+  ref.setDate(1);
+  if(vista==='mes')ref.setMonth(ref.getMonth()+n);else ref.setFullYear(ref.getFullYear()+n);
+  desenhar();
+}
+function irVista(v){vista=v;ref=new Date();desenhar()}
+function irMes(m){ref=new Date(ref.getFullYear(),m,1);vista='mes';desenhar()}
+function subAbas(){
+  return `<div class="sub"><button class="${vista==='mes'?'on':''}" onclick="irVista('mes')">Mês</button><button class="${vista==='ano'?'on':''}" onclick="irVista('ano')">Ano</button></div>`;
+}
+function escolherFoto(arq){
+  if(!arq)return;
+  const img=new Image();const url=URL.createObjectURL(arq);
+  img.onload=()=>{
+    const c=document.createElement('canvas');const s=240;c.width=s;c.height=s;
+    const m=Math.min(img.width,img.height);
+    c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);
+    db.foto=c.toDataURL('image/jpeg',.8);salvar();URL.revokeObjectURL(url);desenhar();
+  };
+  img.src=url;
+}
+
+function telaInicio(){
+  const app=document.getElementById('app');
+  const h=hoje();
+  const dataTxt=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const hoje_=db.tarefas.filter(t=>t.data===h);
+  const feitas=hoje_.filter(t=>t.feita).length;
+  const pct=hoje_.length?Math.round(feitas/hoje_.length*100):0;
+  const habFeitos=db.habitos.filter(x=>db.marcas[x.id+'|'+h]).length;
+  const proximas=hoje_.filter(t=>!t.feita).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99')).slice(0,4);
+  const [f,ref_]=fraseDoDia();
+  const seq=sequencia();
+  app.innerHTML=`<div class="card">
+  <div class="topo"><label class="avatar">${db.foto?`<img src="${db.foto}">`:'📷'}<input type="file" accept="image/*" style="display:none" onchange="escolherFoto(this.files[0])"></label>
+  <div><div class="data">${dataTxt}</div><div class="ola">${saudacao()}, ${NOME}!</div></div></div>
+  <p class="frase">“${f}”<b>${ref_}</b></p>
+  <div class="stats">
+   <div class="stat"><b class="v">${feitas}/${hoje_.length}</b><span>Tarefas</span></div>
+   <div class="stat"><b>${habFeitos}/${db.habitos.length}</b><span>Hábitos</span></div>
+   <div class="stat"><b>${seq}</b><span>${seq===1?'dia seguido':'dias seguidos'}</span></div>
+  </div>
+  <div class="sec">Próximas atividades</div>
+  ${proximas.map(t=>`<div class="item">${t.hora?`<span class="hora">${t.hora}</span>`:''}<span class="t">${esc(t.texto)}</span><button class="bola" onclick="alternar(${t.id})"></button></div>`).join('')||'<div class="vazio">Nada pendente para hoje.</div>'}
+  <div class="linha"><span>Progresso diário</span><b>${pct}%</b></div>
+  <div class="barra"><i style="width:${pct}%"></i></div>
+  </div>
+  <div class="card"><div class="sec">Adicionar para hoje</div><div class="add" style="margin:0"><input type="text" id="novo" placeholder="Nova tarefa"><input type="time" id="hora" style="width:110px"><button onclick="nova(hoje())">+</button></div></div>`;
+}
+
+function telaAgenda(){
+  const app=document.getElementById('app');
+  const a=anoAgenda, hj=hoje();
+  const meses=[...Array(12)].map((_,m)=>{
+    const dm=diasDoMes(a,m), vz=dm[0].getDay();
+    const nome=new Date(a,m,1).toLocaleDateString('pt-BR',{month:'long'});
+    return `<div class="mes" id="m${m}"><h3>${nome}</h3><div class="cal">${DIAS.map(l=>`<small>${l}</small>`).join('')}${[...Array(vz)].map(()=>'<div class="dia vz"></div>').join('')}${dm.map(d=>{const i=iso(d),n=feitasNoDia(i);return `<button class="dia ${i===hj?'hj':''} ${i===diaSel?'sel':''}" onclick="diaSel='${i}';desenhar()">${d.getDate()}${n?`<em>${n}</em>`:''}</button>`}).join('')}</div></div>`;
+  }).join('');
+  let det='';
+  if(diaSel){
+    const n=feitasNoDia(diaSel), tot=db.tarefas.filter(t=>t.data===diaSel).length;
+    const txt=new Date(diaSel+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+    det=`<div class="detalhe"><b>${txt}</b><br><span style="color:var(--soft)">${n} ${n===1?'tarefa concluída':'tarefas concluídas'} de ${tot}</span></div>`;
+  }
+  app.innerHTML=`<h2>Agenda</h2><div class="nav"><button onclick="anoAgenda--;diaSel=null;desenhar()">‹</button><span class="meio">${a}</span><button onclick="anoAgenda++;diaSel=null;desenhar()">›</button></div><button class="atual" onclick="anoAgenda=new Date().getFullYear();diaSel=null;desenhar();setTimeout(()=>{const e=document.getElementById('m'+new Date().getMonth());if(e)e.scrollIntoView()},0)">Este mês</button>${meses}${det}`;
+}
+
+function telaTarefas(){
+  const app=document.getElementById('app');
+  const ds=diasSemana(ref);
+  app.innerHTML=`<h2>Tarefas</h2><div class="nav"><button onclick="ref.setDate(ref.getDate()-7);desenhar()">‹</button><span class="meio">Semana de ${ds[0].toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}</span><button onclick="ref.setDate(ref.getDate()+7);desenhar()">›</button></div><button class="atual" onclick="ref=new Date();desenhar()">Esta semana</button>`+ds.map(d=>`<div class="card"><b>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric'})}</b>${listaTarefas(iso(d))}<div class="add" style="margin:8px 0 0"><input type="text" placeholder="Adicionar" onkeydown="if(event.key==='Enter'&&this.value.trim()){db.tarefas.push({id:Date.now(),texto:this.value.trim(),data:'${iso(d)}',hora:'',feita:false});salvar();desenhar()}"></div></div>`).join('');
+}
+
+function telaHabitos(){
+  const app=document.getElementById('app');
+  const ano=ref.getFullYear(), mes=ref.getMonth();
+  const nomeMes=new Date(ano,mes,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const formNovo=`<div class="add" style="margin-top:12px"><input type="text" id="nh" placeholder="Novo hábito"><button onclick="novoHabito()">+</button></div>`;
+  const hojeIso=hoje();
+  if(vista==='mes'){
+    const dm=diasDoMes(ano,mes);
+    const nav=`<div class="nav"><button onclick="moverHabitos(-1)">‹</button><span class="meio">${nomeMes}</span><button onclick="moverHabitos(1)">›</button></div><button class="atual" onclick="ref=new Date();desenhar()">Este mês</button>`;
+    if(!db.habitos.length){app.innerHTML=`<h2>Hábitos</h2>`+subAbas()+nav+`<p class="total">Crie seu primeiro hábito abaixo.</p>`+formNovo;return}
+    const cab=`<tr><th class="nome"></th>${dm.map(d=>`<th class="${iso(d)===hojeIso?'hoje':''}"><small>${DIAS[d.getDay()]}</small><span>${d.getDate()}</span></th>`).join('')}<th class="tot"></th></tr>`;
+    const linhas=db.habitos.map(h=>`<tr><td class="nome">${esc(h.nome)}</td>${dm.map(d=>`<td><button class="dot ${db.marcas[h.id+'|'+iso(d)]?'on':''}" onclick="marcar(${h.id},'${iso(d)}')"></button></td>`).join('')}<td class="tot">${contaMes(h.id,ano,mes)}</td></tr>`).join('');
+    const apg=db.habitos.map(h=>`<button class="x" onclick="apagarHabito(${h.id})">✕ ${esc(h.nome)}</button>`).join(' ');
+    const pctMes=Math.round(db.habitos.reduce((s,h)=>s+contaMes(h.id,ano,mes),0)/(db.habitos.length*dm.length)*100);
+    app.innerHTML=`<h2>Hábitos</h2>`+subAbas()+nav+`<div class="card"><div class="linha" style="border:0;margin:0;padding:0"><span>Progresso do mês</span><b>${pctMes}%</b></div><div class="barra"><i style="width:${pctMes}%"></i></div></div><div class="card"><div class="rolagem"><table class="grade">${cab}${linhas}</table></div><p class="total">O número no fim da linha é o total do mês.</p></div>`+formNovo+`<p class="total">Apagar: ${apg}</p>`;
+  }else{
+    const nav=`<div class="nav"><button onclick="moverHabitos(-1)">‹</button><span class="meio">${ano}</span><button onclick="moverHabitos(1)">›</button></div><button class="atual" onclick="ref=new Date();desenhar()">Este ano</button>`;
+    if(!db.habitos.length){app.innerHTML=`<h2>Hábitos</h2>`+subAbas()+nav+`<p class="total">Crie seu primeiro hábito na visão de mês.</p>`;return}
+    app.innerHTML=`<h2>Hábitos</h2>`+subAbas()+nav+db.habitos.map(h=>`<div class="card"><b>${esc(h.nome)}</b><div class="ano" style="margin-top:8px">${[...Array(12)].map((_,m)=>`<div class="m" onclick="irMes(${m})"><span>${new Date(ano,m,1).toLocaleDateString('pt-BR',{month:'short'})}</span><b>${contaMes(h.id,ano,m)}</b></div>`).join('')}</div><p class="total">${contaAno(h.id,ano)} vezes em ${ano}</p></div>`).join('');
+  }
+}
+
+function novaMeta(){
+  const el=document.getElementById('nm');if(!el.value.trim())return;
+  db.metas.push({id:Date.now(),texto:el.value.trim(),passos:[],feita:false});salvar();desenhar();
+}
+function novoPasso(mid){
+  const el=document.getElementById('p'+mid);if(!el.value.trim())return;
+  db.metas.find(m=>m.id===mid).passos.push({id:Date.now(),texto:el.value.trim(),feito:false});salvar();desenhar();
+}
+function alternarPasso(mid,pid){
+  const p=db.metas.find(m=>m.id===mid).passos.find(x=>x.id===pid);p.feito=!p.feito;salvar();desenhar();
+}
+function apagarMeta(id){
+  if(!confirm('Apagar esta meta?'))return;
+  db.metas=db.metas.filter(m=>m.id!==id);salvar();desenhar();
+}
+function telaMetas(){
+  const app=document.getElementById('app');
+  const cartoes=db.metas.map(m=>{
+    const tot=m.passos.length, ok=m.passos.filter(p=>p.feito).length;
+    const pct=tot?Math.round(ok/tot*100):(m.feita?100:0);
+    return `<div class="card"><div class="row" style="border:0;padding-top:0"><b style="flex:1">${esc(m.texto)}</b><button class="x" onclick="apagarMeta(${m.id})">✕</button></div><div class="linha" style="border:0;margin:0;padding:0"><span>${tot?ok+' de '+tot+' passos':'Sem passos ainda'}</span><b>${pct}%</b></div><div class="barra"><i style="width:${pct}%"></i></div>${m.passos.map(p=>`<div class="row ${p.feito?'done':''}"><input type="checkbox" ${p.feito?'checked':''} onchange="alternarPasso(${m.id},${p.id})"><span>${esc(p.texto)}</span></div>`).join('')}<div class="add" style="margin:10px 0 0"><input type="text" id="p${m.id}" placeholder="Novo passo"><button onclick="novoPasso(${m.id})">+</button></div></div>`;
+  }).join('')||'<p class="total">Escreva abaixo o que você quer construir até o fim do ano que vem.</p>';
+  app.innerHTML=`<h2>Metas</h2>${cartoes}<div class="add"><input type="text" id="nm" placeholder="Nova meta"><button onclick="novaMeta()">+</button></div>`;
+}
+
+function telaDiario(){
+  const app=document.getElementById('app');
+  const notas=db.manifestos.slice().reverse().map(n=>`<div class="nota"><small>${new Date(n.data).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})} <button class="x" onclick="apagarNota(${n.id})">✕</button></small>${esc(n.texto)}</div>`).join('')||'<p class="total">Nada salvo ainda.</p>';
+  app.innerHTML=`<h2>Diário</h2><div class="card"><b>Nova página</b><div class="botoes"><label class="btn">📷 Foto do caderno<input type="file" accept="image/*" style="display:none" onchange="lerFoto(this.files[0])"></label></div><p class="status" id="status">${statusOcr||'Tire uma foto da página ou escolha da galeria. O texto aparece aqui para você corrigir.'}</p><textarea placeholder="Ou escreva direto aqui" oninput="rascunho=this.value">${esc(rascunho)}</textarea><div class="botoes"><button class="btn" onclick="salvarNota()">Salvar</button><button class="btn claro" onclick="rascunho='';statusOcr='';desenhar()">Limpar</button></div></div><div class="card"><b>Salvos</b>${notas}</div>`;
+}
+async function lerFoto(arq){
+  if(!arq)return;
+  const st=document.getElementById('status');
+  if(typeof Tesseract==='undefined'){statusOcr='O leitor de texto não carregou. Verifique a internet e recarregue.';st.textContent=statusOcr;return}
+  statusOcr='Lendo a foto... isso pode levar um minuto.';st.textContent=statusOcr;
+  try{
+    const r=await Tesseract.recognize(arq,'por',{logger:m=>{if(m.status==='recognizing text'){st.textContent='Lendo a foto... '+Math.round(m.progress*100)+'%'}}});
+    rascunho=r.data.text.trim();
+    statusOcr='Pronto. Confira o texto abaixo e corrija o que estiver errado.';
+  }catch(e){statusOcr='Não consegui ler essa foto. Tente com mais luz e a página bem reta.'}
+  desenhar();
+}
+function salvarNota(){
+  const t=rascunho.trim();if(!t)return;
+  db.manifestos.push({id:Date.now(),data:Date.now(),texto:t});
+  rascunho='';statusOcr='Salvo.';salvar();desenhar();
+}
+function apagarNota(id){
+  if(!confirm('Apagar esta página?'))return;
+  db.manifestos=db.manifestos.filter(n=>n.id!==id);salvar();desenhar();
+}
 
 function desenhar(){
-  const app=document.getElementById('app'),tit=document.getElementById('titulo');
-  if(aba==='hoje'){
-    tit.textContent='Hoje';
-    app.innerHTML=`<div class="add"><input type="text" id="novo" placeholder="Nova tarefa"><input type="time" id="hora" style="width:110px"><button onclick="nova(hoje())">+</button></div><div class="card">${listaTarefas(hoje())}</div>`;
-  }else if(aba==='semana'){
-    const ds=diasSemana(ref);
-    tit.textContent='Semana de '+ds[0].toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
-    app.innerHTML=`<div class="week"><button onclick="mover(-1)">‹</button><button onclick="ref=new Date();desenhar()">Hoje</button><button onclick="mover(1)">›</button></div>`+ds.map(d=>`<div class="card"><b>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric'})}</b>${listaTarefas(iso(d))}<div class="add" style="margin:8px 0 0"><input type="text" placeholder="Adicionar" onkeydown="if(event.key==='Enter'&&this.value.trim()){db.tarefas.push({id:Date.now(),texto:this.value.trim(),data:'${iso(d)}',hora:'',feita:false});salvar();desenhar()}"></div></div>`).join('');
-  }else{
-    const ds=diasSemana(ref);
-    tit.textContent='Hábitos';
-    app.innerHTML=`<div class="week"><button onclick="mover(-1)">‹</button><button onclick="ref=new Date();desenhar()">Hoje</button><button onclick="mover(1)">›</button></div><div class="card"><div class="habit"><b></b><div class="dias">${ds.map(d=>`<small>${DIAS[d.getDay()]}</small>`).join('')}</div></div>`+db.habitos.map(h=>`<div class="habit"><b>${h.nome}</b><div class="dias">${ds.map(d=>`<button class="dot ${db.marcas[h.id+'|'+iso(d)]?'on':''}" onclick="marcar(${h.id},'${iso(d)}')"></button>`).join('')}</div><button class="x" onclick="apagarHabito(${h.id})">✕</button></div>`).join('')+`</div><div class="add"><input type="text" id="nh" placeholder="Novo hábito"><button onclick="novoHabito()">+</button></div>`;
-  }
+  if(aba==='inicio')telaInicio();
+  else if(aba==='agenda')telaAgenda();
+  else if(aba==='tarefas')telaTarefas();
+  else if(aba==='habitos')telaHabitos();
+  else if(aba==='metas')telaMetas();
+  else telaDiario();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on');aba=b.dataset.t;desenhar();
+  b.classList.add('on');aba=b.dataset.t;ref=new Date();window.scrollTo(0,0);desenhar();
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 desenhar();
