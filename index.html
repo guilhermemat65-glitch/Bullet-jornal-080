@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diário">
+<link rel="manifest" href="manifest.json">
+<title>Diário</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b2b2b;--soft:#8a8478;--accent:#d9774a;--line:#ece6db}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:80px}
+header{padding:20px 16px 8px}
+h1{margin:0;font-size:22px}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;padding:14px 0;border:0;background:none;font-size:14px;color:var(--soft)}
+.tabs button.on{color:var(--accent);font-weight:600}
+main{padding:8px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row span{flex:1}
+.done span{text-decoration:line-through;color:var(--soft)}
+input[type=text],input[type=date],input[type=time]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
+.add{display:flex;gap:8px;margin-bottom:12px}
+.add button,.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:0 16px;font-size:16px}
+.x{background:none!important;color:var(--soft)!important;padding:0 6px!important}
+.week{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.week button{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:16px}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:none}
+.dot.on{background:var(--accent);border-color:var(--accent)}
+.habit{display:flex;align-items:center;gap:6px;padding:8px 0}
+.habit b{flex:1;font-size:15px}
+.dias{display:flex;gap:4px}
+.dias small{width:30px;text-align:center;color:var(--soft)}
+</style>
+</head>
+<body>
+<header><h1 id="titulo">Hoje</h1></header>
+<main id="app"></main>
+<nav class="tabs">
+<button data-t="hoje" class="on">Hoje</button>
+<button data-t="semana">Semana</button>
+<button data-t="habitos">Hábitos</button>
+</nav>
+<script>
+const K='diario-v1';
+let db=JSON.parse(localStorage.getItem(K)||'{"tarefas":[],"habitos":[],"marcas":{}}');
+const salvar=()=>localStorage.setItem(K,JSON.stringify(db));
+const iso=d=>d.toLocaleDateString('sv-SE');
+const hoje=()=>iso(new Date());
+let aba='hoje', ref=new Date();
+const DIAS=['D','S','T','Q','Q','S','S'];
+
+function inicioSemana(d){const x=new Date(d);x.setDate(x.getDate()-x.getDay());x.setHours(0,0,0,0);return x}
+function diasSemana(d){const s=inicioSemana(d);return [...Array(7)].map((_,i)=>{const x=new Date(s);x.setDate(s.getDate()+i);return x})}
+
+function listaTarefas(data){
+  const ts=db.tarefas.filter(t=>t.data===data);
+  return ts.map(t=>`<div class="row ${t.feita?'done':''}"><input type="checkbox" ${t.feita?'checked':''} onchange="alternar(${t.id})"><span>${t.hora?t.hora+' · ':''}${t.texto}</span><button class="x" onclick="apagar(${t.id})">✕</button></div>`).join('')||'<div class="row"><span style="color:var(--soft)">Nada por aqui</span></div>';
+}
+function alternar(id){const t=db.tarefas.find(t=>t.id===id);t.feita=!t.feita;salvar();desenhar()}
+function apagar(id){db.tarefas=db.tarefas.filter(t=>t.id!==id);salvar();desenhar()}
+function nova(data){
+  const el=document.getElementById('novo');const h=document.getElementById('hora');
+  if(!el.value.trim())return;
+  db.tarefas.push({id:Date.now(),texto:el.value.trim(),data,hora:h?h.value:'',feita:false});
+  salvar();desenhar();
+}
+function novoHabito(){
+  const el=document.getElementById('nh');if(!el.value.trim())return;
+  db.habitos.push({id:Date.now(),nome:el.value.trim()});salvar();desenhar();
+}
+function marcar(hid,data){
+  const k=hid+'|'+data;db.marcas[k]=!db.marcas[k];salvar();desenhar();
+}
+function apagarHabito(id){db.habitos=db.habitos.filter(h=>h.id!==id);salvar();desenhar()}
+function mover(n){ref.setDate(ref.getDate()+n*7);desenhar()}
+
+function desenhar(){
+  const app=document.getElementById('app'),tit=document.getElementById('titulo');
+  if(aba==='hoje'){
+    tit.textContent='Hoje';
+    app.innerHTML=`<div class="add"><input type="text" id="novo" placeholder="Nova tarefa"><input type="time" id="hora" style="width:110px"><button onclick="nova(hoje())">+</button></div><div class="card">${listaTarefas(hoje())}</div>`;
+  }else if(aba==='semana'){
+    const ds=diasSemana(ref);
+    tit.textContent='Semana de '+ds[0].toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
+    app.innerHTML=`<div class="week"><button onclick="mover(-1)">‹</button><button onclick="ref=new Date();desenhar()">Hoje</button><button onclick="mover(1)">›</button></div>`+ds.map(d=>`<div class="card"><b>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric'})}</b>${listaTarefas(iso(d))}<div class="add" style="margin:8px 0 0"><input type="text" placeholder="Adicionar" onkeydown="if(event.key==='Enter'&&this.value.trim()){db.tarefas.push({id:Date.now(),texto:this.value.trim(),data:'${iso(d)}',hora:'',feita:false});salvar();desenhar()}"></div></div>`).join('');
+  }else{
+    const ds=diasSemana(ref);
+    tit.textContent='Hábitos';
+    app.innerHTML=`<div class="week"><button onclick="mover(-1)">‹</button><button onclick="ref=new Date();desenhar()">Hoje</button><button onclick="mover(1)">›</button></div><div class="card"><div class="habit"><b></b><div class="dias">${ds.map(d=>`<small>${DIAS[d.getDay()]}</small>`).join('')}</div></div>`+db.habitos.map(h=>`<div class="habit"><b>${h.nome}</b><div class="dias">${ds.map(d=>`<button class="dot ${db.marcas[h.id+'|'+iso(d)]?'on':''}" onclick="marcar(${h.id},'${iso(d)}')"></button>`).join('')}</div><button class="x" onclick="apagarHabito(${h.id})">✕</button></div>`).join('')+`</div><div class="add"><input type="text" id="nh" placeholder="Novo hábito"><button onclick="novoHabito()">+</button></div>`;
+  }
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');aba=b.dataset.t;desenhar();
+});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+desenhar();
+</script>
+</body>
+</html>
