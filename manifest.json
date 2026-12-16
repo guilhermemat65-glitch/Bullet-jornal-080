@@ -1,0 +1,9 @@
+{
+  "name": "Diário",
+  "short_name": "Diário",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#d9774a",
+  "icons": []
+}
